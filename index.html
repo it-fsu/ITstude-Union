@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اتحاد طلبة كلية تقنية المعلومات – جامعة سرت</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- شاشة الانتقال الافتتاحية (الشعار يظهر في الوسط ثم يصعد للأعلى) -->
+  <div id="splash-transition" class="splash-overlay">
+    <div id="splash-logo-box" class="splash-center-content">
+      <div class="splash-ring-pulse"></div>
+      <div class="splash-logo-circle">
+        <img src="logo.png" alt="شعار الاتحاد" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div class="fallback-logo circle"><i class="fa-solid fa-shield-halved"></i></div>
+      </div>
+      <h2 class="splash-title">اتحاد طلبة كلية تقنية المعلومات</h2>
+      <p class="splash-subtitle gold-text">جامعة سرت</p>
+    </div>
+  </div>
+
+  <!-- الهيكل العام للموقع المفتوح للجميع -->
+  <div id="app-shell" class="app-shell hidden">
+    <div class="top-announcement-bar">
+      <span>اتحاد طلبة كلية تقنية المعلومات – جامعة سرت</span>
+    </div>
+
+    <header class="main-navbar">
+      <div class="nav-container">
+        <div class="navbar-brand" onclick="navigateTo('home')">
+          <div class="navbar-logo-circle">
+            <img src="logo.png" alt="شعار الاتحاد" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="fallback-logo circle"><i class="fa-solid fa-shield-halved"></i></div>
+          </div>
+          <div class="navbar-brand-text">
+            <strong>اتحاد طلبة كلية تقنية المعلومات</strong>
+            <span class="gold-text">جامعة سرت</span>
+          </div>
+        </div>
+
+        <div class="nav-with-dots">
+        <nav id="nav-links" class="nav-links">
+          <a href="javascript:void(0)" class="nav-item active" data-page="home" onclick="navigateTo('home')">الرئيسية</a>
+          <a href="javascript:void(0)" class="nav-item" data-page="about" onclick="navigateTo('about')">عن الاتحاد</a>
+          <a href="javascript:void(0)" class="nav-item" data-page="departments" onclick="navigateTo('departments')">أقسام الاتحاد</a>
+          <a href="javascript:void(0)" class="nav-item" data-page="contact" onclick="navigateTo('contact')">تواصل معنا</a>
+        </nav>
+          <div class="header-dots-menu-wrap" id="header-dots-menu-wrap">
+            <button type="button" id="header-dots-btn" class="btn-icon-3d btn-3d-press" onclick="toggleHeaderDotsMenu(event)" title="الإعدادات" aria-label="الإعدادات" aria-expanded="false">
+              <i class="fa-solid fa-ellipsis-vertical"></i>
+            </button>
+            <div id="header-dots-popover" class="header-dots-popover hidden" onclick="event.stopPropagation()">
+        <button type="button" id="dots-members-btn" class="btn-gold-3d btn-3d-press full-width mb-16 hidden" onclick="openMembersManager()">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>أعضاء الإتحاد</span>
+        </button>
+        <div class="glass-card mb-24">
+          <h3 class="mb-12">هل أنت عضو في اتحاد الطلبة؟</h3>
+          <p class="muted-text mb-16">اختر للإظهار أو إخفاء نموذج تسجيل الدخول الخاص بأعضاء الاتحاد ومكاتبهم.</p>
+
+          <div class="union-question-options">
+            <button type="button" id="btn-is-union-yes" class="btn-outline-3d btn-3d-press" onclick="selectUnionMembership(true)">
+              <i class="fa-solid fa-user-shield"></i>
+              <span>نعم، أنا عضو في اتحاد الطلبة</span>
+            </button>
+            <button type="button" id="btn-is-union-no" class="btn-gold-3d btn-3d-press" onclick="selectUnionMembership(false)">
+              <i class="fa-solid fa-users"></i>
+              <span>لا، زائر / طالب</span>
+            </button>
+          </div>
+
+          <div id="active-union-badge-box" class="active-role-banner hidden">
+            <div>
+              <span class="gold-text small-label">الصلاحية المفعلة حالياً</span>
+              <strong id="active-union-role-text"></strong>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="union-panel-nav-link" class="btn-gold-3d btn-3d-press btn-sm hidden" onclick="navigateTo('union-dashboard')">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>لوحة النشر</span>
+              </button>
+              <button type="button" class="btn-outline-3d btn-3d-press btn-sm" onclick="logoutUnionRole()">
+                <span>خروج من المكتب</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="union-office-login-card" class="glass-card hidden">
+          <span class="pill-gold">دخول أعضاء الاتحاد</span>
+          <h3 class="mb-16">تسجيل دخول عضو الاتحاد</h3>
+
+          <form id="union-login-form" autocomplete="off" onsubmit="handleUnionLogin(event)">
+            <div class="input-group">
+              <label for="union-member-name">اسم عضو الاتحاد</label>
+              <div class="input-box">
+                <i class="fa-regular fa-user"></i>
+                <input type="text" id="union-member-name" placeholder="أدخل اسم عضو الاتحاد" autocomplete="off" required />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="union-reg-number">رقم القيد</label>
+              <div class="input-box">
+                <i class="fa-solid fa-hashtag"></i>
+                <input type="text" id="union-reg-number" placeholder="أدخل رقم القيد" autocomplete="off" required />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="union-office-select">المكتب / الصلاحية</label>
+              <div class="input-box">
+                <i class="fa-solid fa-building-user"></i>
+                <select id="union-office-select" required>
+                  <option value="president">رئيس الاتحاد</option>
+                  <option value="fullaccess">نائب الرئيس وأعضاء الإدارة</option>
+                  <option value="students">مكتب شؤون الطلبة</option>
+                  <option value="tech">مكتب التقنية والابتكار</option>
+                  <option value="activities">مكتب النشاط</option>
+                  <option value="programs">مكتب البرامج والمشاريع</option>
+                  <option value="media">مكتب الإعلام</option>
+                  <option value="membership">مكتب العضوية</option>
+                  <option value="pr">مكتب العلاقات العامة</option>
+                  <option value="admin">مكتب الشؤون الإدارية</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="union-secret-code">كود المكتب الخاص</label>
+              <div class="input-box">
+                <i class="fa-solid fa-key"></i>
+                <input type="password" id="union-secret-code" placeholder="أدخل كود المكتب الخاص" autocomplete="new-password" required />
+                <button type="button" class="eye-btn" onclick="togglePassword('union-secret-code', 'union-eye-icon')" aria-label="إظهار الكود">
+                  <i id="union-eye-icon" class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-gold-3d btn-3d-press full-width">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>تفعيل صلاحيات المكتب</span>
+            </button>
+          </form>
+        </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-left-cluster">
+          <button type="button" class="btn-icon-3d btn-3d-press" onclick="toggleTheme()" title="تبديل الوضع الليلي والنهاري">
+            <i id="theme-icon" class="fa-solid fa-sun"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- الصفحة 1: الرئيسية -->
+      <section id="page-home" class="page-view active">
+        <div class="hero-grid">
+          <div class="hero-right">
+            <span id="role-pill-label" class="pill-gold">حضور يُحدث الفرق.. وعمل يصنع الأثر</span>
+            <h1 class="hero-welcome">
+              أهلاً بكم في <span class="gold-gradient-text">اتحاد طلبة الكلية</span>
+            </h1>
+            <p class="hero-desc">
+              منصة اتحاد طلبة كلية تقنية المعلومات بجامعة سرت؛ نعمل لخدمتكم، وتسهيل متابعة شؤونكم الأكاديمية والطلابية، وإبراز مبادراتكم وأنشطتكم بوضوح.
+            </p>
+            <div class="hero-cta-row">
+              <button type="button" class="btn-gold-3d btn-3d-press" onclick="navigateTo('departments')">
+                <span>استكشف أقسام الاتحاد</span>
+                <i class="fa-solid fa-arrow-left"></i>
+              </button>
+              <button type="button" id="home-union-studio-btn" class="btn-outline-3d btn-3d-press hidden" onclick="navigateTo('union-dashboard')">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span>لوحة النشر</span>
+              </button>
+              <button type="button" class="btn-outline-3d btn-3d-press" onclick="navigateTo('about')">
+                <span>تعرف على الاتحاد</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-left">
+            <div class="glass-card identity-3d-card tilt-card">
+              <div class="floating-badge top-left">
+                <strong class="gold-text">8</strong>
+                <span>مكاتب متخصصة</span>
+              </div>
+
+              <div class="orbit-container">
+                <div class="orbit-ring r1"></div>
+                <div class="orbit-ring r2"></div>
+                <div class="orbit-logo-circle">
+                  <img src="logo.png" alt="شعار الاتحاد" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <div class="fallback-logo circle"><i class="fa-solid fa-shield-halved"></i></div>
+                </div>
+              </div>
+
+              <h3>اتحاد طلبة كلية تقنية المعلومات</h3>
+              <p class="gold-text" style="font-weight:700; font-size:0.92rem;">جامعة سرت</p>
+              <div class="card-mini-line"></div>
+              <p class="muted-text identity-desc">تمثيل طلابي فاعل وبيئة جامعية محفزة للإبداع والتميز.</p>
+
+              <div class="floating-badge bottom-right-corner">
+                <strong class="gold-text">100%</strong>
+                <span>شفافية وخدمة</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="compact-mission-row">
+          <div class="compact-banner tilt-card">
+            <span class="gold-text small-label">رسالتنا</span>
+            <h2>معاً نصنع فرقاً حقيقياً</h2>
+            <div class="gold-underline center"></div>
+          </div>
+          <div class="glass-card compact-side tilt-card">
+            <p class="body-text">
+              نؤمن بأن العمل الطلابي المنظم هو ركيزة أساسية لتطوير الحياة الجامعية، وبناء جسر تواصل حقيقي يجمع بين الطلبة والإدارة والجهات الداعمة لخدمة المجتمع الأكاديمي.
+            </p>
+          </div>
+        </div>
+
+        <!-- كلمة رئيس الاتحاد -->
+        <div class="president-section" style="margin-top: 38px;">
+          <div class="section-header-line">
+            <span class="gold-text small-label">كلمة رئيس الاتحاد</span>
+            <div class="line-stretch"></div>
+          </div>
+
+          <div class="glass-card president-card">
+            <div class="president-text">
+              <p class="president-verse">﴿وَقُلِ اعْمَلُوا فَسَيَرَى اللَّهُ عَمَلَكُمْ وَرَسُولُهُ وَالْمُؤْمِنُونَ﴾</p>
+              <p class="body-text"><strong>إلى جميع طلاب جامعة سرت، أنتم أساس هذه المسيرة وغايتها</strong></p>
+              <p class="body-text">إن رئاسة الاتحاد أمانة ومسؤولية، وثقة نعتز بها ونسعى لأن نكون على قدرها. نؤمن بأن العمل الطلابي الحقيقي لا يُقاس بالكلمات والمناصب، بل بما يتركه من أثر، وما يحققه من إنجازات.</p>
+              <p class="body-text">نطمح إلى اتحاد فاعل، قريب من الطالب، يسمع صوته، ويتبنى أفكاره، ويصنع الفرص، ويحوّل الطموحات إلى واقع. ونعمل بروح الفريق الواحد، واضعين مصلحة الطالب وخدمة الكلية هدفًا لا نحيد عنه.</p>
+              <p class="body-text">فالمناصب تزول، والأثر الطيب يبقى.</p>
+              <p class="body-text">نسأل الله التوفيق والسداد، وأن يعيننا على حمل هذه الأمانة وأداء حقها.</p>
+              <div class="president-sign">
+                <strong id="pres-name-home">عبدالسلام أوحيدة عبدالله</strong>
+                <span class="gold-text">رئيس اتحاد طلبة كلية تقنية المعلومات – جامعة سرت</span>
+              </div>
+            </div>
+
+            <div class="president-photos single">
+              <img src="logo.png4.jpg" data-alts="logo.png4.jpeg,logo.png4.png,logo.png4.webp,logo.png4" onerror="tryNextImageSrc(this)" alt="من كلمة رئيس الاتحاد" loading="lazy" />
+            </div>
+          </div>
+        </div>
+
+        <div class="home-news-section" style="margin-top: 38px;">
+          <div class="section-header-line">
+            <span class="gold-text small-label">الأخبار والإعلانات</span>
+            <div class="line-stretch"></div>
+            <button type="button" class="btn-outline-3d btn-sm btn-3d-press" onclick="navigateTo('news')">
+              <span>عرض الكل</span>
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          </div>
+          <div id="home-news-container"></div>
+        </div>
+
+        <div class="home-events-section" style="margin-top: 38px;">
+          <div class="section-header-line">
+            <span class="gold-text small-label">أحدث الأنشطة والفعاليات</span>
+            <div class="line-stretch"></div>
+            <button type="button" class="btn-outline-3d btn-sm btn-3d-press" onclick="navigateTo('events')">
+              <span>عرض الكل</span>
+              <i class="fa-solid fa-arrow-left"></i>
+            </button>
+          </div>
+          <div id="home-events-container"></div>
+        </div>
+      </section>
+
+      <!-- الصفحة 2: عن الاتحاد -->
+      <section id="page-about" class="page-view">
+        <div class="page-head">
+          <span class="gold-text small-label">تعرف علينا</span>
+          <h1>عن الاتحاد</h1>
+          <div class="gold-underline"></div>
+          <p class="lead-text">
+            اتحاد طلبة كلية تقنية المعلومات بجامعة سرت كيان طلابي يهدف إلى خدمة الطلبة، وتنظيم الأنشطة والمبادرات، ويعزز روح التعاون والعمل الجماعي داخل الكلية.
+          </p>
+        </div>
+
+        <div class="glass-card tilt-card mb-24">
+          <span class="pill-gold">رئاسة الاتحاد</span>
+          <h3 class="mb-16">رئاسة الاتحاد</h3>
+          <div class="two-col-grid">
+            <div class="leadership-box">
+              <div class="avatar-placeholder"><i class="fa-solid fa-user-tie"></i></div>
+              <div>
+                <span class="gold-text small-label">رئيس الاتحاد</span>
+                <h4 id="pres-name-about">عبد السلام اوحيدة عبد الله</h4>
+              </div>
+            </div>
+            <div class="leadership-box">
+              <div class="avatar-placeholder"><i class="fa-solid fa-user-tie"></i></div>
+              <div>
+                <span class="gold-text small-label">نائب الرئيس</span>
+                <h4 id="vp-name-about">محمد فتحي الفقي</h4>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-grid mb-24">
+          <div class="glass-card tilt-card">
+            <span class="gold-text num-tag">01</span>
+            <h3>رؤيتنا</h3>
+            <p class="body-text">
+              أن يكون اتحاد طلبة كلية تقنية المعلومات نموذجاً رائداً في العمل الطلابي الفاعل، يعبر عن طموحات الطلبة ويسهم في تطوير بيئتهم الجامعية.
+            </p>
+          </div>
+
+          <div class="glass-card tilt-card">
+            <span class="gold-text num-tag">02</span>
+            <h3>رسالتنا</h3>
+            <p class="body-text">
+              خدمة طلبة الكلية، ودعم مبادراتهم وأفكارهم، وتنظيم الأنشطة والفعاليات الهادفة، والعمل بروح الفريق لمتابعة شؤون الطلبة وتعزيز مشاركتهم الإيجابية.
+            </p>
+          </div>
+        </div>
+
+        <div class="glass-card tilt-card mb-24">
+          <span class="gold-text num-tag">03</span>
+          <h3>أهدافنا</h3>
+          <div class="two-col-grid" style="margin-top:12px;">
+            <p class="body-text">• تمثيل طلبة الكلية ومتابعة قضاياهم واحتياجاتهم الأكاديمية والطلابية.</p>
+            <p class="body-text">• تشجيع روح المبادرة والابتكار والعمل التطوعي بين الطلبة.</p>
+            <p class="body-text">• تنظيم الفعاليات والأنشطة العلمية والثقافية والرياضية والاجتماعية.</p>
+            <p class="body-text">• بناء جسور التواصل والتعاون الفعال داخل الكلية ومع الجهات ذات العلاقة.</p>
+          </div>
+        </div>
+
+        <div class="glass-card tilt-card">
+          <span class="gold-text num-tag">04</span>
+          <h3>قيمنا</h3>
+          <div class="values-grid">
+            <div class="value-item"><i class="fa-solid fa-award gold-star"></i><span>خدمة الطالب أولاً</span></div>
+            <div class="value-item"><i class="fa-solid fa-award gold-star"></i><span>الشفافية والوضوح</span></div>
+            <div class="value-item"><i class="fa-solid fa-award gold-star"></i><span>العمل الجماعي</span></div>
+            <div class="value-item"><i class="fa-solid fa-award gold-star"></i><span>المبادرة والابتكار</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- واجهات أعضاء الاتحاد المستقلة للنشر حسب الصلاحيات -->
+      <section id="page-union-dashboard" class="page-view">
+        <div class="breadcrumb-top">
+          <a href="javascript:void(0)" class="muted-link" onclick="navigateTo('home')">
+            <i class="fa-solid fa-arrow-right"></i> العودة إلى الرئيسية
+          </a>
+        </div>
+
+        <div class="page-head">
+          <span id="dashboard-role-pill" class="pill-gold">لوحة أعضاء الاتحاد</span>
+          <h1>استوديو النشر المستقل</h1>
+          <div class="gold-underline"></div>
+          <p id="dashboard-role-desc" class="lead-text">
+            واجهات نشر مستقلة ومخصصة لأعضاء الاتحاد وفق صلاحيات كل مكتب.
+          </p>
+        </div>
+
+        <div class="publish-panels-grid mb-24">
+          <!-- 1. واجهة نشر الأخبار والإعلانات -->
+          <div id="studio-card-news" class="glass-card publish-studio-card tilt-card hidden">
+            <div class="studio-card-header">
+              <div class="icon-box-gold"><i class="fa-solid fa-newspaper"></i></div>
+              <div>
+                <span class="en-sub">NEWS & ANNOUNCEMENTS</span>
+                <h3>نشر الأخبار والإعلانات</h3>
+              </div>
+            </div>
+            <p class="muted-text mb-16">إصدار الأخبار الرسمية والإعلانات الطلابية مع إمكانية إرفاق أكثر من صورة.</p>
+
+            <form onsubmit="handleSectionPublish(event, 'news-studio')">
+              <div class="input-group">
+                <label for="news-sub-type">نوع المنشور</label>
+                <div class="input-box">
+                  <select id="news-sub-type" required onchange="syncNewsDateVisibility()">
+                    <option value="announcement">إعلان رسمي</option>
+                    <option value="news">خبر</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="hidden" id="news-date-group">
+                <div class="input-group">
+                  <label for="news-start-date">تاريخ الخبر</label>
+                  <div class="input-box">
+                    <i class="fa-regular fa-calendar-plus"></i>
+                    <input type="date" id="news-start-date" />
+                  </div>
+                </div>
+
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:14px;">
+                  <input type="checkbox" id="news-range-toggle" onchange="toggleNewsRange()" style="width:18px;height:18px;accent-color:#c9a24b;" />
+                  <span>هذا الخبر لفترة زمنية (من – إلى)</span>
+                </label>
+
+                <div class="input-group hidden" id="news-end-group">
+                  <label for="news-end-date">إلى</label>
+                  <div class="input-box">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <input type="date" id="news-end-date" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="news-title">عنوان الخبر أو الإعلان</label>
+                <div class="input-box">
+                  <input type="text" id="news-title" placeholder="أدخل عنوان الخبر أو الإعلان" required />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="news-content">نص الخبر أو الإعلان</label>
+                <div class="input-box textarea-box">
+                  <textarea id="news-content" class="auto-expand-textarea" rows="3" placeholder="أدخل نص الخبر أو الإعلان" required></textarea>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="news-images">إضافة صور (يمكن اختيار أكثر من صورة)</label>
+                <div class="input-box file-box">
+                  <i class="fa-solid fa-images"></i>
+                  <input type="file" id="news-images" accept="image/*" multiple />
+                </div>
+              </div>
+
+              <button type="submit" class="btn-gold-3d btn-3d-press full-width">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>حفظ ونشر الخبر / الإعلان</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- 2. واجهة نشر الأنشطة والفعاليات -->
+          <div id="studio-card-events" class="glass-card publish-studio-card tilt-card hidden">
+            <div class="studio-card-header">
+              <div class="icon-box-gold"><i class="fa-solid fa-calendar-check"></i></div>
+              <div>
+                <span class="en-sub">EVENTS & ACTIVITIES</span>
+                <h3>نشر الأنشطة والفعاليات</h3>
+              </div>
+            </div>
+            <p class="muted-text mb-16">إضافة الورش والمسابقات والبطولات والأنشطة مع تحديد التاريخ والمكان وأكثر من صورة.</p>
+
+            <form onsubmit="handleSectionPublish(event, 'events-studio')">
+              <div class="input-group">
+                <label for="event-title">اسم النشاط أو الفعالية</label>
+                <div class="input-box">
+                  <input type="text" id="event-title" placeholder="أدخل اسم النشاط أو الفعالية" required />
+                </div>
+              </div>
+
+              <div class="two-col-grid">
+                <div class="input-group">
+                  <label for="event-date">التاريخ</label>
+                  <div class="input-box">
+                    <i class="fa-solid fa-calendar-day"></i>
+                    <input type="date" id="event-date" required />
+                  </div>
+                </div>
+
+                <div class="input-group">
+                  <label for="event-place">المكان</label>
+                  <div class="input-box">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <input type="text" id="event-place" placeholder="أدخل مكان الفعالية" required />
+                  </div>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="event-content">تفاصيل الفعالية</label>
+                <div class="input-box textarea-box">
+                  <textarea id="event-content" class="auto-expand-textarea" rows="3" placeholder="أدخل تفاصيل الفعالية" required></textarea>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="event-images">إضافة صور (يمكن اختيار أكثر من صورة)</label>
+                <div class="input-box file-box">
+                  <i class="fa-solid fa-images"></i>
+                  <input type="file" id="event-images" accept="image/*" multiple />
+                </div>
+              </div>
+
+              <button type="submit" class="btn-gold-3d btn-3d-press full-width">
+                <i class="fa-solid fa-calendar-plus"></i>
+                <span>حفظ ونشر النشاط / الفعالية</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- 3. واجهة نشر الشفافية والإنجاز (رئيس الاتحاد فقط + صورتين قبل وبعد) -->
+          <div id="studio-card-transparency" class="glass-card publish-studio-card tilt-card hidden">
+            <div class="studio-card-header">
+              <div class="icon-box-gold"><i class="fa-solid fa-shield-halved"></i></div>
+              <div>
+                <span class="en-sub">TRANSPARENCY & ACHIEVEMENT</span>
+                <h3>نشر في الشفافية والإنجاز</h3>
+              </div>
+            </div>
+            <p class="muted-text mb-16">إضافة إنجاز أو مبادرة مع إمكانية إرفاق صورتين (قبل وبعد).</p>
+
+            <form onsubmit="handleSectionPublish(event, 'transparency-studio')">
+              <div class="input-group">
+                <label for="trans-title">عنوان المبادرة أو الإنجاز</label>
+                <div class="input-box">
+                  <input type="text" id="trans-title" placeholder="أدخل عنوان المبادرة أو الإنجاز" required />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="trans-status">مرحلة التنفيذ</label>
+                <div class="input-box">
+                  <select id="trans-status" required>
+                    <option value="جديد">جديد</option>
+                    <option value="قيد المراجعة">قيد المراجعة</option>
+                    <option value="قيد التنفيذ">قيد التنفيذ</option>
+                    <option value="منجز">منجز</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="trans-content">وصف الإنجاز أو التحديث</label>
+                <div class="input-box textarea-box">
+                  <textarea id="trans-content" class="auto-expand-textarea" rows="3" placeholder="أدخل وصف الإنجاز أو التحديث" required></textarea>
+                </div>
+              </div>
+
+              <div class="two-col-grid">
+                <div class="input-group">
+                  <label for="trans-image-before">صورة (قبل)</label>
+                  <div class="input-box file-box">
+                    <i class="fa-solid fa-image"></i>
+                    <input type="file" id="trans-image-before" accept="image/*" />
+                  </div>
+                </div>
+
+                <div class="input-group">
+                  <label for="trans-image-after">صورة (بعد)</label>
+                  <div class="input-box file-box">
+                    <i class="fa-solid fa-image"></i>
+                    <input type="file" id="trans-image-after" accept="image/*" />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-gold-3d btn-3d-press full-width">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>حفظ ونشر في الشفافية والإنجاز</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- 4. صندوق مستقل: عدد الشكاوى والمنجزة -->
+          <div id="studio-card-complaints" class="glass-card publish-studio-card tilt-card hidden">
+            <div class="studio-card-header">
+              <div class="icon-box-gold"><i class="fa-solid fa-square-poll-vertical"></i></div>
+              <div>
+                <span class="en-sub">COMPLAINTS & RESOLVED</span>
+                <h3>الشكاوى والمنجزة</h3>
+              </div>
+            </div>
+            <p class="muted-text mb-16">صندوق مستقل لتحديث عدد الشكاوى والشكاوى المنجزة وعرض نسبتها في واجهة الشفافية.</p>
+
+            <form onsubmit="handleComplaintsStatsSubmit(event)">
+              <div class="input-group">
+                <label for="complaints-total-input">عدد الشكاوى</label>
+                <div class="input-box">
+                  <i class="fa-solid fa-inbox"></i>
+                  <input type="number" id="complaints-total-input" min="0" placeholder="أدخل عدد الشكاوى" required />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="complaints-resolved-input">عدد الشكاوى المنجزة</label>
+                <div class="input-box">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <input type="number" id="complaints-resolved-input" min="0" placeholder="أدخل عدد الشكاوى المنجزة" required />
+                </div>
+              </div>
+
+              <button type="submit" class="btn-gold-3d btn-3d-press full-width">
+                <i class="fa-solid fa-percent"></i>
+                <span>تحديث الشكاوى ونسبة المنجزة</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- صندوق الواردات حسب صلاحية كل مكتب -->
+        <div id="studio-card-submissions" class="glass-card tilt-card mb-24 hidden">
+          <h3 id="submissions-box-title" class="mb-16">الواردات</h3>
+          <div id="student-submissions-feed" class="tasks-list"></div>
+        </div>
+
+        <!-- سجل المنشورات المحفوظة (رئيس الاتحاد) -->
+        <div id="studio-manager-section" class="glass-card tilt-card hidden">
+          <h3 class="mb-16">سجل المنشورات المحفوظة</h3>
+          <div id="union-posts-manager-list" class="tasks-list"></div>
+        </div>
+      </section>
+
+      <!-- صفحة أعضاء الإتحاد (رئيس الاتحاد فقط) -->
+      <section id="page-union-members" class="page-view">
+        <div class="breadcrumb-top">
+          <a href="javascript:void(0)" class="muted-link" onclick="navigateTo('home')">
+            <i class="fa-solid fa-arrow-right"></i> العودة إلى الرئيسية
+          </a>
+        </div>
+        <div class="page-head">
+          <span class="pill-gold">رئيس الاتحاد فقط</span>
+          <h1>أعضاء الإتحاد</h1>
+          <div class="gold-underline"></div>
+          <p class="lead-text">تعديل أسماء رئيس الاتحاد ونائبه ومدراء المكاتب وأعضائها. تظهر التعديلات لجميع الزوار بعد الحفظ.</p>
+        </div>
+        <form id="members-editor-form" onsubmit="handleMembersSave(event)">
+          <div id="members-editor-container"></div>
+          <button type="submit" class="btn-gold-3d btn-3d-press full-width">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>حفظ ونشر الأسماء</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- الصفحة 3: أقسام الاتحاد -->
+      <section id="page-departments" class="page-view">
+        <div class="page-head">
+          <span class="gold-text small-label">استكشف المنصة</span>
+          <h1>أقسام الاتحاد</h1>
+          <div class="gold-underline"></div>
+          <p class="lead-text">
+            تصفح أقسام اتحاد طلبة كلية تقنية المعلومات، وتعرف على المكاتب والخدمات، والأخبار والإعلانات، والأنشطة والفعاليات، والشفافية والإنجاز.
+          </p>
+        </div>
+
+        <div class="sub-head">
+          <span class="gold-text small-label">اكتشف ما يقدمه الاتحاد</span>
+          <h2>أقسام الاتحاد</h2>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="dept-card tilt-card clickable" onclick="navigateTo('offices')">
+            <div class="dept-right">
+              <div class="icon-box-gold"><i class="fa-solid fa-building-columns"></i></div>
+              <div>
+                <span class="en-sub">OFFICES</span>
+                <h3>المكاتب والخدمات</h3>
+                <p class="muted-text">مكاتب الاتحاد العاملة على خدمة الطلبة ومتابعة احتياجاتهم.</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-left gold-text"></i>
+          </div>
+
+          <div class="dept-card tilt-card clickable" onclick="navigateTo('news')">
+            <div class="dept-right">
+              <div class="icon-box-gold"><i class="fa-solid fa-newspaper"></i></div>
+              <div>
+                <span class="en-sub">NEWS</span>
+                <h3>الأخبار والإعلانات</h3>
+                <p class="muted-text">كل ما يصدر عن الاتحاد من أخبار وإعلانات رسمية.</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-left gold-text"></i>
+          </div>
+
+          <div class="dept-card tilt-card clickable" onclick="navigateTo('events')">
+            <div class="dept-right">
+              <div class="icon-box-gold"><i class="fa-solid fa-calendar-days"></i></div>
+              <div>
+                <span class="en-sub">EVENTS</span>
+                <h3>الأنشطة والفعاليات</h3>
+                <p class="muted-text">برامج الاتحاد وأنشطته ومواعيد إقامتها.</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-left gold-text"></i>
+          </div>
+
+          <div class="dept-card tilt-card clickable" onclick="navigateTo('transparency')">
+            <div class="dept-right">
+              <div class="icon-box-gold"><i class="fa-solid fa-shield-halved"></i></div>
+              <div>
+                <span class="en-sub">TRANSPARENCY</span>
+                <h3>الشفافية والإنجاز</h3>
+                <p class="muted-text">سجل رقمي حي يوثق مؤشرات أداء الاتحاد وحلول الشكاوى.</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-arrow-left gold-text"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- الصفحة 4: المكاتب والخدمات -->
+      <section id="page-offices" class="page-view">
+        <div class="breadcrumb-top">
+          <a href="javascript:void(0)" class="muted-link" onclick="navigateTo('departments')">
+            <i class="fa-solid fa-arrow-right"></i> العودة إلى أقسام الاتحاد
+          </a>
+        </div>
+
+        <div class="page-head">
+          <span class="gold-text small-label">أقسام الاتحاد</span>
+          <h1>المكاتب والخدمات</h1>
+          <div class="gold-underline"></div>
+          <p class="lead-text">
+            تعرّف على مكاتب اتحاد الطلبة، واكتشف دور كل مكتب والخدمات التي يقدمها لدعم الطلبة والمساهمة في تطوير البيئة الجامعية.
+          </p>
+        </div>
+
+        <div id="offices-grid" class="three-col-grid"></div>
+      </section>
+
+      <!-- الصفحة 4.1: تفاصيل المكتب المحدد -->
+      <section id="page-office-detail" class="page-view">
+        <div class="breadcrumb-top">
+          <a href="javascript:void(0)" class="muted-link" onclick="navigateTo('offices')">
+            <i class="fa-solid fa-arrow-right"></i> المكاتب والخدمات
+          </a>
+        </div>
+
+        <div id="office-detail-container"></div>
+      </section>
+
+      <!-- الصفحة 4.2: أعضاء المكتب -->
+      <section id="page-office-members" class="page-view">
+        <div class="breadcrumb-top">
+          <a href="javascript:void(0)" id="back-to-office-link" class="muted-link">
+            <i class="fa-solid fa-arrow-right"></i> العودة إلى تفاصيل المكتب
+          </a>
+        </div>
+
+        <div class="page-head">
+          <span class="gold-text small-label">الهيكل الإداري للمكتب</span>
+          <h1 id="members-office-title">أعضاء المكتب</h1>
+          <div class="gold-underline"></div>
+          <p class="lead-text">قائمة إدارة وأعضاء المكتب داخل اتحاد طلبة كلية تقنية المعلومات.</p>
+        </div>
+
+        <div id="members-content-area"></div>
+
+        <div class="bottom-nav-buttons">
+          <button type="button" class="btn-outline-3d btn-3d-press" id="members-back-office-btn">العودة إلى المكتب</button>
+          <button type="button" class="btn-outline-3d btn-3d-press" onclick="navigateTo('offices')">العودة إلى المكاتب والخدمات</button>
+        </div>
+      </section>
+
+      <!-- الصفحة 4.3: شؤون الطالبات / شؤون الطلاب -->
+      <section id="page-complaint-form" class="page-view">
+        <div class="page-head">
+          <span class="gold-text small-label">مكتب شؤون الطلبة</span>
+          <h1 id="complaint-page-title">شؤون الطالبات</h1>
+          <div class="gold-underline"></div>
+          <p id="complaint-page-desc" class="lead-text">
+            مساحة مخصصة لاستقبال شكاوى الطالبات واستفساراتهن، ومتابعة المطالب والقضايا الطلابية بسرية واهتمام.
+          </p>
+        </div>
+
+        <div id="complaint-lead-box" class="glass-card tilt-card mb-24"></div>
+
+        <div class="glass-card tilt-card mb-24">
+          <h3>نموذج تقديم الشكوى</h3>
+          <p class="muted-text mb-16">يرجى إدخال البيانات المطلوبة وكتابة موضوع الشكوى بوضوح حتى يتمكن المكتب من متابعتها.</p>
+
+          <form id="student-complaint-form" onsubmit="handleComplaintSubmit(event)">
+            <div class="two-col-grid">
+              <div class="input-group">
+                <label for="complaint-student-name">الاسم الكامل</label>
+                <div class="input-box">
+                  <i class="fa-regular fa-user"></i>
+                  <input type="text" id="complaint-student-name" placeholder="أدخل الاسم الكامل" required />
+                </div>
+              </div>
+
+              <div class="input-group">
+                <label for="complaint-student-reg">رقم القيد</label>
+                <div class="input-box">
+                  <i class="fa-solid fa-hashtag"></i>
+                  <input type="text" id="complaint-student-reg" placeholder="أدخل رقم القيد" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="complaint-dept">القسم</label>
+              <div class="input-box">
+                <select id="complaint-dept" required>
+                  <option value="القسم العام">القسم العام</option>
+                  <option value="هندسة برمجيات">هندسة برمجيات</option>
+                  <option value="علوم حاسب">علوم حاسب</option>
+                  <option value="الشبكات والاتصالات">الشبكات والاتصالات</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="complaint-subject">موضوع الشكوى</label>
+              <div class="input-box">
+                <input type="text" id="complaint-subject" placeholder="أدخل موضوع الشكوى" required />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="complaint-details">تفاصيل الشكوى</label>
+              <div class="input-box textarea-box">
+                <textarea id="complaint-details" class="auto-expand-textarea" rows="4" placeholder="أدخل تفاصيل الشكوى" required></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-outline-3d btn-3d-press">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>إرسال الشكوى</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="bottom-nav-buttons">
+          <button type="button" class="btn-outline-3d btn-3d-press" onclick="openOfficeDetail('students')">
+            <i class="fa-solid fa-arrow-right"></i>
+            <span>العودة إلى مكتب شؤون الطلبة</span>
+          </button>
+          <button type="button" class="btn-outline-3d btn-3d-press" onclick="navigateTo('offices')">
+            <span>العودة للمكاتب والخدمات</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- الصفحة 5: الأخبار والإعلانات -->
+      <section id="page-news" class="page-view">
+        <div class="breadcrumb-top">
+          <a href="javascript:void(0)" class="muted-link" onclick="navigateTo('departments')">
+            <i class="fa-solid fa-arrow-right"></i> العودة إلى أقسام الاتحاد
+          </a>
+        </div>
+
+        <div class="page-head">
+          <span class="gold-text small-label">آخر المستجدات</span>
+          <h1>الأخبار والإعلانات</h1>
+          <div class="gold-underline"></div>
+          <p class="lead-text">
+            تابعوا أخبار اتحاد طلبة كلية تقنية المعلومات، وآخر الإعلانات والمستجدات والأنشطة التي تهم طلبة الكلية.
+          </p>
+        </div>
+
+        <div class="filter-bar">
+          <button type="button" class="filter-pill btn-3d-press active" onclick="filterNews('all', this)">الكل</button>
+          <button type="button" class="filter-pill btn-3d-press" onclick="filterNews('news', this)">الأخبار</button>
+          <button type="button" class="filter-pill btn-3d-press" onclick="filterNews('announcement', this)">الإعلانات</button>
+        </div>
+
+        <div id="news-container"></div>
+      </section>
+
+      <!-- الصفحة 6: الأنشطة والفعاليات -->
+      <section id="page-events" class="page-view">
+        <div class="breadcrumb-top">
+          <a href="javascript:void(0)" class="muted-link" onclick="navigateTo('departments')">
+            <i class="fa-solid fa-arrow-right"></i> العودة إلى أقسام الاتحاد
+          </a>
+        </div>
+
+        <div class="page-head">
+          <span class="gold-text small-label">الأجندة</span>
+          <h1>الأنشطة والفعاليات</h1>
+          <div class="gold-underline"></div>
+          <p class="lead-text">
+            تابعوا أنشطة وفعاليات اتحاد طلبة كلية تقنية المعلومات، ومواعيدها وأماكن إقامتها.
+          </p>
+        </div>
+
+        <div id="events-container"></div>
+      </section>
+
+      <!-- الصفحة 7: الشفافية والإنجاز -->
+      <section id="page-transparency" class="page-view">
+        <div class="breadcrumb-top">
+          <a href="javascript:void(0)" class="muted-link" onclick="navigateTo('departments')">
+            <i class="fa-solid fa-arrow-right"></i> العودة إلى أقسام الاتحاد
+          </a>
+        </div>
+
+        <div class="page-head">
+          <span class="gold-text small-label">الحوكمة</span>
+          <h1>الشفافية والإنجاز</h1>
+          <div class="gold-underline"></div>
+          <p class="lead-text">
+            سجل رقمي حي يوثق بشفافية مؤشرات أداء الاتحاد وحلول الشكاوى.
+          </p>
+        </div>
+
+        <div class="transparency-grid">
+          <div class="trans-right-col">
+            <div class="glass-card tilt-card mb-16">
+              <div class="summary-header">
+                <span class="gold-text small-label">ملخص المؤشرات</span>
+              </div>
+              <div class="kpi-pair">
+                <div class="kpi-box">
+                  <strong id="kpi-total-complaints">—</strong>
+                  <span class="muted-text">عدد الشكاوى</span>
+                </div>
+                <div class="kpi-box">
+                  <strong id="kpi-resolved-rate">—</strong>
+                  <span class="muted-text">نسبة المنجزة</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="transparency-list" class="trans-items-list"></div>
+          </div>
+
+          <div class="trans-left-col">
+            <div id="transparency-detail-card" class="glass-card tilt-card"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- الصفحة 8: تواصل معنا -->
+      <section id="page-contact" class="page-view">
+        <div class="page-head">
+          <span class="gold-text small-label">قنوات التواصل</span>
+          <h1>تواصل معنا</h1>
+          <div class="gold-underline"></div>
+          <p class="lead-text">
+            يسعدنا تواصلك معنا ومتابعتك لأنشطة الاتحاد وأخباره. يمكنك الوصول إلينا عبر حساباتنا الرسمية على منصات التواصل الاجتماعي.
+          </p>
+        </div>
+
+        <div class="contact-layout">
+          <div class="glass-card tilt-card">
+            <h3 class="mb-16">حسابات الاتحاد</h3>
+            <div class="social-links-stack">
+              <a href="https://www.facebook.com/share/1ErcY3sKyW/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" class="social-item-card">
+                <div class="social-right">
+                  <div class="icon-box-gold"><i class="fa-brands fa-facebook-f"></i></div>
+                  <div>
+                    <strong>فيسبوك</strong>
+                    <span class="muted-text" dir="ltr">facebook.com/itfsu.sirt</span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-arrow-up-left-from-square gold-text"></i>
+              </a>
+
+              <a href="https://t.me/itfsu2021" target="_blank" rel="noopener noreferrer" class="social-item-card">
+                <div class="social-right">
+                  <div class="icon-box-gold"><i class="fa-brands fa-telegram"></i></div>
+                  <div>
+                    <strong>تيليجرام</strong>
+                    <span class="muted-text" dir="ltr">@itfsu2021</span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-arrow-up-left-from-square gold-text"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="contact-side-cards">
+            <div class="glass-card tilt-card mb-16">
+              <h3>للطلبة</h3>
+              <p class="body-text">
+                استخدم حسابات الاتحاد الرسمية للإبلاغ عن أي مشكلة أو إرسال استفسار، أو توجّه مباشرة إلى مكتب شؤون الطلبة من داخل الموقع لتقديم شكوى ومتابعتها.
+              </p>
+            </div>
+
+            <div class="glass-card tilt-card">
+              <h3>للجهات والمؤسسات</h3>
+              <p class="body-text">
+                يمكنكم التواصل مع مكتب العلاقات العامة لبحث الشراكات والرعايات وسبل التعاون بما يخدم طلبة الكلية ويدعم مسيرتها الأكاديمية والطلابية.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="main-footer">
+      <div class="footer-container">
+        <span class="muted-text">© اتحاد طلبة كلية تقنية المعلومات – جامعة سرت</span>
+        <strong class="gold-text">معاً نحو مستقبل أفضل</strong>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast-box" class="toast-box"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+  <script src="script.js?v=16"></script>
+</body>
+</html>
